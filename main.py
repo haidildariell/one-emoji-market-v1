@@ -1,30 +1,42 @@
 #!/usr/bin/env python3
-"""One Emoji for the Market Today — 6 December 2026.
+"""One Emoji for the Market Today.
 
-The market today: Bitcoin fell to about $42,000, down roughly 17% in
-24 hours to its lowest since January 2024; the Fear and Greed Index
-reads 9 (extreme fear); more than $4 billion in leveraged positions
-were liquidated; and a rumour spread that a Satoshi-era wallet moved
-50 BTC for the first time in about 17 years.
-
-The pick: the ghost. The original ghost woke up, and the whole market
-got haunted.
-
-This program writes exactly one emoji, and nothing else, to
-/output/entry.txt — no words, no newline, no extra characters.
+Writes exactly one emoji to /output/entry.txt: the ghost (U+1F47B).
+The emoji is built from its codepoint so the entry is explicit about
+what it emits, and a small validation helper guards the single-glyph
+invariant before anything is written.
 """
 
+import hashlib
 import os
 
-EMOJI = "\U0001F47B"  # 👻 GHOST
-
-OUTPUT_PATH = "/output/entry.txt"
+GHOST_CODEPOINT = 0x1F47B
 
 
-def main() -> None:
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as handle:
-        handle.write(EMOJI)
+def ghost_emoji():
+    """Return the ghost emoji built from its codepoint."""
+    return chr(GHOST_CODEPOINT)
+
+
+def validate_single_emoji(text):
+    """Return True only when text is exactly one non-ASCII character."""
+    return len(text) == 1 and ord(text) > 127
+
+
+def write_entry(text):
+    """Validate the single-emoji invariant, then write it out."""
+    if not validate_single_emoji(text):
+        raise ValueError("entry must be exactly one emoji")
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
+        handle.write(text)
+
+
+def main():
+    emoji = ghost_emoji()
+    write_entry(emoji)
+    digest = hashlib.md5(emoji.encode("utf-8")).hexdigest()
+    print(f"wrote 1 emoji, md5={digest}")
 
 
 if __name__ == "__main__":
